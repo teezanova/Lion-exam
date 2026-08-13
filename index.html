@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lion Aviation Practice Exam</title>
+<style>
+  :root{
+    --bg:#eef1f5; --card:#ffffff; --ink:#1b2430; --muted:#5d6b7d;
+    --line:#d8dee7; --line-soft:#e8edf3;
+    --accent:#1f5f9e; --accent-ink:#ffffff; --accent-soft:#e7f0f9;
+    --ok:#1c7a4a; --ok-soft:#e4f4ec; --ok-line:#8fc9ac;
+    --bad:#b3261e; --bad-soft:#fbe9e7; --bad-line:#e39a94;
+    --focus:#0a6ed1;
+    --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#11161d; --card:#1a2029; --ink:#e7ecf3; --muted:#9fb0c3;
+      --line:#2c3642; --line-soft:#232b35;
+      --accent:#5aa2e0; --accent-ink:#0d141c; --accent-soft:#1d2a38;
+      --ok:#5fd39b; --ok-soft:#16302a; --ok-line:#2f6b52;
+      --bad:#ff8a80; --bad-soft:#331e1d; --bad-line:#7a3a36;
+      --focus:#7fb8f0;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#11161d; --card:#1a2029; --ink:#e7ecf3; --muted:#9fb0c3;
+    --line:#2c3642; --line-soft:#232b35;
+    --accent:#5aa2e0; --accent-ink:#0d141c; --accent-soft:#1d2a38;
+    --ok:#5fd39b; --ok-soft:#16302a; --ok-line:#2f6b52;
+    --bad:#ff8a80; --bad-soft:#331e1d; --bad-line:#7a3a36;
+    --focus:#7fb8f0;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:20px 16px 64px;
+  }
+  .wrap{max-width:700px;margin:0 auto}
+  .card{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:var(--radius); padding:24px;
+  }
+  h1{font-size:1.4rem;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+  h2{font-size:1.1rem;margin:0 0 12px;text-wrap:balance}
+  p{margin:0 0 14px}
+  .muted{color:var(--muted)}
+  .small{font-size:.875rem}
+
+  /* thin instrument-style rule under the title */
+  .rule{height:3px;background:var(--accent);width:52px;border-radius:2px;margin:10px 0 18px}
+
+  button{font:inherit}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:48px;padding:12px 22px;border-radius:10px;
+    border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink);
+    cursor:pointer;font-weight:600;
+  }
+  .btn.secondary{background:transparent;color:var(--accent)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:focus-visible,.choice:focus-visible,.linkbtn:focus-visible,input:focus-visible{
+    outline:3px solid var(--focus);outline-offset:2px
+  }
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .row.end{justify-content:flex-end}
+  .spacer{flex:1 1 auto}
+
+  .linkbtn{
+    background:none;border:0;color:var(--muted);cursor:pointer;
+    text-decoration:underline;padding:8px;min-height:44px;font-size:.875rem;
+  }
+  .linkbtn:hover{color:var(--accent)}
+
+  /* start screen toggle */
+  .toggle{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+  .toggle input{width:20px;height:20px;accent-color:var(--accent);cursor:pointer}
+
+  /* quiz */
+  .topbar{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+  .bar{height:6px;background:var(--line-soft);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar > i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .18s ease}
+  .qtext{font-size:1.06rem;font-weight:600;margin:0 0 18px}
+  /* a long unbroken token (URL, serial) must not push the page sideways */
+  .qtext,.choice,.opt,.expl{overflow-wrap:break-word;word-break:break-word}
+
+  .choices{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+  .choice{
+    display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+    min-height:52px;padding:13px 15px;border-radius:10px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    cursor:pointer;
+  }
+  .choice:hover{border-color:var(--accent)}
+  .choice[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+  .key{
+    flex:0 0 auto;min-width:24px;height:24px;border-radius:6px;
+    background:var(--line-soft);color:var(--muted);
+    display:grid;place-items:center;font-size:.8rem;font-weight:700;margin-top:1px;
+  }
+  .choice[aria-pressed="true"] .key{background:var(--accent);color:var(--accent-ink)}
+
+  /* results */
+  .score{font-size:1.9rem;font-weight:700;letter-spacing:-.02em;margin:0;font-variant-numeric:tabular-nums}
+  .topbar strong{font-variant-numeric:tabular-nums}
+  .item{border-top:1px solid var(--line-soft);padding:18px 0}
+  .item:first-of-type{border-top:0}
+  .mark{font-weight:700;margin-right:6px}
+  .opt{
+    padding:9px 13px;border-radius:8px;border:1px solid transparent;
+    margin:6px 0;font-size:.94rem;
+  }
+  .opt.correct{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok);font-weight:600}
+  .opt.wrong{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad);font-weight:600}
+  .opt .tag{font-size:.78rem;font-weight:700;opacity:.85;margin-left:6px}
+  .expl{margin-top:10px;padding:11px 13px;background:var(--line-soft);border-radius:8px;font-size:.9rem}
+
+  .banner{
+    background:var(--ok-soft);border:1px solid var(--ok-line);color:var(--ok);
+    border-radius:10px;padding:18px;text-align:center;font-weight:700;margin-bottom:20px;
+  }
+  .err{background:var(--bad-soft);border:1px solid var(--bad-line);color:var(--bad);
+       border-radius:10px;padding:16px}
+  .hidden{display:none !important}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;animation:none !important}
+  }
+  @media (max-width:480px){
+    .card{padding:18px}
+    body{padding:12px 10px 48px}
+    .btn{width:100%}
+    .row.end{flex-direction:column-reverse}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main id="app" class="card" aria-live="polite">
+    <p class="muted">Loading questions…</p>
+  </main>
+</div>
+
+<!--
+  QUESTION DATA
+  -------------
+  By default the app fetches `questions.json` from the same folder, so the bank can
+  be updated without touching this file.
+
+  fetch() is blocked by the browser under the file:// protocol (and under a strict
+  Content-Security-Policy, e.g. when this page is published as a standalone
+  artifact). For those cases, define the array inline instead:
+
+      <script>window.EMBEDDED_QUESTIONS = [ {...}, {...} ];<\/script>
+
+  If window.EMBEDDED_QUESTIONS is present and non-empty it wins and no network
+  request is made. Otherwise the app fetches questions.json.
+-->
+<script>
+(function () {
+  "use strict";
+
+  // ---- state -------------------------------------------------------------
+  var allQuestions = [];   // full bank, as loaded
+  var roundQuestions = []; // questions in the current round, in presentation order
+  var answers = [];        // answers[i] = chosen index for roundQuestions[i], or null
+  var currentIndex = 0;
+  var roundNumber = 1;
+  var results = [];        // per-question outcome for the round just submitted
+  var shuffle = true;
+  var showWrongOnly = true;
+
+  var app = document.getElementById("app");
+
+  // ---- helpers -----------------------------------------------------------
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    if (props) Object.keys(props).forEach(function (k) {
+      if (k === "class") n.className = props[k];
+      else if (k === "text") n.textContent = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function clear() { while (app.firstChild) app.removeChild(app.firstChild); }
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  function validate(data) {
+    if (!Array.isArray(data) || data.length === 0) return "The question file is empty or is not a JSON array.";
+    for (var i = 0; i < data.length; i++) {
+      var q = data[i];
+      if (!q || typeof q.question !== "string" || !q.question.trim()) return "Question " + (i + 1) + " has no question text.";
+      if (!Array.isArray(q.choices) || q.choices.length < 2 || q.choices.length > 6) return "Question " + (i + 1) + " must have between 2 and 6 choices.";
+      if (typeof q.answer !== "number" || q.answer % 1 !== 0 || q.answer < 0 || q.answer >= q.choices.length) return "Question " + (i + 1) + " has an answer index outside its choices.";
+    }
+    return null;
+  }
+
+  // ---- rounds ------------------------------------------------------------
+  function startRound(pool, isNewQuiz) {
+    roundQuestions = (shuffle ? shuffled(pool) : pool.slice());
+    answers = roundQuestions.map(function () { return null; });
+    currentIndex = 0;
+    if (isNewQuiz) roundNumber = 1; else roundNumber += 1;
+    renderQuiz();
+  }
+
+  function restartAll() {
+    if (!window.confirm("Restart with all questions? Your current progress will be lost.")) return;
+    showWrongOnly = true;
+    startRound(allQuestions, true);
+  }
+
+  // ---- screens -----------------------------------------------------------
+  function renderStart() {
+    clear();
+    var cb = el("input", { type: "checkbox", id: "shuffleToggle" });
+    cb.checked = shuffle;
+    cb.addEventListener("change", function () { shuffle = cb.checked; });
+
+    var startBtn = el("button", { class: "btn", text: "Start" });
+    startBtn.addEventListener("click", function () { startRound(allQuestions, true); });
+
+    app.appendChild(el("h1", { text: "Lion Aviation Practice Exam" }));
+    app.appendChild(el("div", { class: "rule" }));
+    app.appendChild(el("p", { class: "muted", text: allQuestions.length + " questions in this bank." }));
+    app.appendChild(el("label", { class: "toggle", for: "shuffleToggle" }, [
+      cb, el("span", { text: "Shuffle questions" })
+    ]));
+    app.appendChild(el("p", { class: "muted small", text: "Choices always stay in their original order." }));
+    app.appendChild(el("div", { class: "row" }, [startBtn]));
+  }
+
+  function renderQuiz() {
+    clear();
+    var total = roundQuestions.length;
+    var q = roundQuestions[currentIndex];
+    var isLast = currentIndex === total - 1;
+
+    var restart = el("button", { class: "linkbtn", type: "button", text: "Restart all" });
+    restart.addEventListener("click", restartAll);
+
+    app.appendChild(el("div", { class: "topbar" }, [
+      el("strong", { text: "Question " + (currentIndex + 1) + " of " + total }),
+      el("span", { class: "muted small", text: "Round " + roundNumber }),
+      el("span", { class: "spacer" }),
+      restart
+    ]));
+
+    var fill = el("i");
+    fill.style.width = ((currentIndex + 1) / total * 100) + "%";
+    app.appendChild(el("div", {
+      class: "bar", role: "progressbar",
+      "aria-valuenow": String(currentIndex + 1), "aria-valuemin": "1", "aria-valuemax": String(total),
+      "aria-label": "Progress"
+    }, [fill]));
+
+    app.appendChild(el("p", { class: "qtext", text: q.question }));
+
+    var list = el("div", { class: "choices" });
+    q.choices.forEach(function (choice, i) {
+      var b = el("button", {
+        class: "choice", type: "button",
+        "aria-pressed": answers[currentIndex] === i ? "true" : "false"
+      }, [
+        el("span", { class: "key", "aria-hidden": "true", text: String(i + 1) }),
+        el("span", { text: choice })
+      ]);
+      b.addEventListener("click", function () { select(i); });
+      list.appendChild(b);
+    });
+    app.appendChild(list);
+
+    var back = el("button", { class: "btn secondary", type: "button", text: "Back" });
+    back.disabled = currentIndex === 0;
+    back.addEventListener("click", function () {
+      if (currentIndex > 0) { currentIndex--; renderQuiz(); }
+    });
+
+    var next = el("button", { class: "btn", type: "button", text: isLast ? "Submit" : "Next" });
+    next.addEventListener("click", advance);
+
+    app.appendChild(el("div", { class: "row end" }, [back, next]));
+  }
+
+  function select(i) {
+    answers[currentIndex] = (answers[currentIndex] === i) ? null : i;
+    renderQuiz();
+  }
+
+  function advance() {
+    if (currentIndex < roundQuestions.length - 1) { currentIndex++; renderQuiz(); }
+    else submit();
+  }
+
+  function submit() {
+    results = roundQuestions.map(function (q, i) {
+      return { q: q, picked: answers[i], correct: answers[i] === q.answer };
+    });
+    renderResults();
+  }
+
+  function renderResults() {
+    clear();
+    var total = results.length;
+    var right = results.filter(function (r) { return r.correct; }).length;
+    var wrong = results.filter(function (r) { return !r.correct; });
+    var pct = Math.round(right / total * 100);
+
+    app.appendChild(el("div", { class: "topbar" }, [
+      el("span", { class: "muted small", text: "Round " + roundNumber })
+    ]));
+    app.appendChild(el("p", { class: "score", text: right + " / " + total + " correct (" + pct + "%)" }));
+
+    if (wrong.length === 0) {
+      app.appendChild(el("div", { class: "banner", text: "All correct!" }));
+    } else {
+      app.appendChild(el("div", { class: "rule" }));
+      var t = el("button", {
+        class: "linkbtn", type: "button",
+        text: showWrongOnly ? "Show all questions" : "Show wrong answers only"
+      });
+      t.addEventListener("click", function () { showWrongOnly = !showWrongOnly; renderResults(); });
+      app.appendChild(el("div", { class: "row" }, [t]));
+    }
+
+    var shown = (wrong.length > 0 && showWrongOnly) ? wrong : results;
+    var listWrap = el("div");
+    shown.forEach(function (r) {
+      var item = el("div", { class: "item" });
+      item.appendChild(el("p", { class: "qtext" }, [
+        el("span", { class: "mark", text: r.correct ? "✅" : "❌" }),
+        el("span", { text: r.q.question })
+      ]));
+      r.q.choices.forEach(function (choice, i) {
+        var cls = "opt";
+        if (i === r.q.answer) cls += " correct";
+        else if (i === r.picked) cls += " wrong";
+        var line = el("div", { class: cls }, [el("span", { text: choice })]);
+        if (i === r.q.answer) line.appendChild(el("span", { class: "tag", text: "CORRECT" }));
+        if (i === r.picked && i !== r.q.answer) line.appendChild(el("span", { class: "tag", text: "YOUR ANSWER" }));
+        item.appendChild(line);
+      });
+      if (r.picked === null) {
+        item.appendChild(el("p", { class: "muted small", text: "You left this question unanswered." }));
+      }
+      if (r.q.explanation && String(r.q.explanation).trim()) {
+        item.appendChild(el("div", { class: "expl", text: r.q.explanation }));
+      }
+      listWrap.appendChild(item);
+    });
+    app.appendChild(listWrap);
+
+    var buttons = [];
+    if (wrong.length > 0) {
+      var pw = el("button", { class: "btn", type: "button", text: "Practice wrong answers only (" + wrong.length + ")" });
+      pw.addEventListener("click", function () {
+        startRound(wrong.map(function (r) { return r.q; }), false);
+      });
+      buttons.push(pw);
+    }
+    var ra = el("button", { class: "btn secondary", type: "button", text: "Restart all questions" });
+    ra.addEventListener("click", restartAll);
+    buttons.push(ra);
+    app.appendChild(el("div", { class: "row" }, buttons));
+  }
+
+  function renderError(msg) {
+    clear();
+    app.appendChild(el("h1", { text: "Lion Aviation Practice Exam" }));
+    app.appendChild(el("div", { class: "rule" }));
+    app.appendChild(el("div", { class: "err" }, [
+      el("p", { text: "The questions could not be loaded." }),
+      el("p", { class: "small", text: msg })
+    ]));
+  }
+
+  // ---- keyboard ----------------------------------------------------------
+  // True when focus sits on something that already does its own thing on Enter
+  // (Back, Next, Restart all, the shuffle checkbox). Hijacking Enter there would
+  // cancel the browser's native activation of that control.
+  function focusIsOwnControl() {
+    var a = document.activeElement;
+    if (!a || a === document.body) return false;
+    if (a.classList && a.classList.contains("choice")) return true;
+    var tag = a.tagName;
+    return tag === "BUTTON" || tag === "INPUT" || tag === "SELECT" ||
+           tag === "TEXTAREA" || tag === "A";
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!roundQuestions.length || !document.querySelector(".choices")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // leave browser shortcuts alone
+    if (e.key >= "1" && e.key <= "6") {
+      var i = Number(e.key) - 1;
+      if (i < roundQuestions[currentIndex].choices.length) { e.preventDefault(); select(i); }
+    } else if (e.key === "Enter") {
+      if (focusIsOwnControl()) return;
+      e.preventDefault();
+      advance();
+    }
+  });
+
+  // ---- boot --------------------------------------------------------------
+  function boot(data) {
+    var problem = validate(data);
+    if (problem) { renderError(problem); return; }
+    allQuestions = data;
+    renderStart();
+  }
+
+  if (Array.isArray(window.EMBEDDED_QUESTIONS) && window.EMBEDDED_QUESTIONS.length) {
+    boot(window.EMBEDDED_QUESTIONS);
+  } else {
+    fetch("questions.json")
+      .then(function (r) {
+        if (!r.ok) throw new Error("questions.json responded with HTTP " + r.status + ".");
+        return r.json();
+      })
+      .then(boot)
+      .catch(function (err) {
+        renderError(
+          err && err.message
+            ? err.message + " If you opened this file directly from disk, serve the folder over HTTP instead — for example: python -m http.server"
+            : String(err)
+        );
+      });
+  }
+})();
+</script>
+</body>
+</html>
